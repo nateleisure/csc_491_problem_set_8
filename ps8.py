@@ -14,6 +14,18 @@ NUM_COLORS = 7
 THUMBNAIL_SIZE = (256, 256)
 
 # YOUR CODE HERE
+def pixels_to_data_points(pixels):
+    return [DataPoint(list(pixel)) for pixel in pixels]
+
+def quantize_image(image, centroids):
+    palette = Image.new('P', (1, 1))
+    palette_colors = []
+    for centroid in centroids:
+        palette_colors.extend([int(c) for c in centroid.dimensions])
+    palette.putpalette(palette_colors + [0] * (768 - len(palette_colors)))
+    
+    return image.quantize(palette=palette, dither=Image.Dither.NONE)
+#used some help from book and help from copilot to correct the function
 
 if __name__ == "__main__":
     img_path = Path(__file__).with_name('sunflowers.jpeg')
@@ -22,7 +34,12 @@ if __name__ == "__main__":
     thumbnail.thumbnail(THUMBNAIL_SIZE)
     
     # YOUR CODE HERE
-
-    # you need to define posterized_img before this
+    pixels = list(thumbnail.getdata())
+    points = pixels_to_data_points(pixels)
+    kmeans = KMeans(NUM_COLORS, points)
+    clusters = kmeans.run()
+    centroids = [cluster.centroid for cluster in clusters]
+    posterized_img = quantize_image(img, centroids)
     posterized_img.save(Path(__file__).with_name('sunflowers_quantized.png'))
     posterized_img.show()
+#was able to figure this out by some trial and error and some help from copilot
